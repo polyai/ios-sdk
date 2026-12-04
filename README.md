@@ -47,11 +47,14 @@ Add the package by its Git URL, pinned to a version. Pick **one** of the four op
 
 ### Option 2 — [CocoaPods](https://cocoapods.org) (`Podfile`)
 
+CocoaPods Trunk became read-only on 2 December 2026, so `0.11.1` is the last `PolyMessaging`
+version on the registry. For `0.12.0` and later, point the pod at this repo's version tag:
+
 ```ruby
-pod 'PolyMessaging', '~> 0.12.0'
+pod 'PolyMessaging', :git => 'https://github.com/polyai/ios-sdk.git', :tag => 'v0.12.0'
 ```
 
-Then run `pod install` and open the generated `.xcworkspace`.
+Then run `pod install` and open the generated `.xcworkspace`. Bump the tag by hand to upgrade.
 
 ### Option 3 — Swift Package Manager (`Package.swift`)
 
@@ -310,7 +313,7 @@ Pass a `Configuration` explicitly — `PolyVoice.call(config:options:)` — for 
 different connector than the one `initialize(...)` set.
 
 Add **`PolyVoice`** via SPM (`.product(name: "PolyVoice", package: "ios-sdk")`) or CocoaPods
-(`pod 'PolyVoice'`). **📖 Full guide → [`docs/PolyVoice.md`](docs/PolyVoice.md)** — credentials, the
+(from this repo's git tag, see the guide). **📖 Full guide → [`docs/PolyVoice.md`](docs/PolyVoice.md)** — credentials, the
 microphone permission, accessory-aware audio routing, [CallKit](docs/PolyVoice.md#callkit)
 (system call UI via `VoiceOptions(callKit: true)`), and the architecture.
 Runnable demos: [`Examples/SwiftUI/Voice`](Examples/SwiftUI/Voice/01-Hello/) ·

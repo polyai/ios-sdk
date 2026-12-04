@@ -26,8 +26,30 @@ source-only, so a chat-only target **links** only `PolyMessaging`.
 
 **CocoaPods**:
 
+CocoaPods Trunk became read-only on 2 December 2026, so `0.11.0` is the last `PolyVoice` version on
+the registry. For `0.12.0` and later, point both pods at this repo's version tag. `PolyVoice`
+depends on `PolyMessaging` at the exact same version, so list both with the same tag:
+
 ```ruby
-pod 'PolyVoice', '~> 0.10.0'   # chat-only apps use `pod 'PolyMessaging'`
+pod 'PolyMessaging', :git => 'https://github.com/polyai/ios-sdk.git', :tag => 'v0.12.0'
+pod 'PolyVoice',     :git => 'https://github.com/polyai/ios-sdk.git', :tag => 'v0.12.0'
+```
+
+Chat-only apps list `PolyMessaging` alone.
+
+`WebRTC-lib` 149.0.0 declares an iOS 12 deployment target, which Xcode 27 rejects. On Xcode 27,
+raise it in your `Podfile`:
+
+```ruby
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
+end
 ```
 
 ## Quick start
