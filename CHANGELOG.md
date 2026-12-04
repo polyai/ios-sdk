@@ -6,10 +6,11 @@ is pre-1.0, breaking changes bump the **minor** version.
 
 ## [Unreleased]
 
-### Changed
-- CocoaPods Trunk became read-only on 2 December 2026. `PolyMessaging` 0.11.1 and `PolyVoice` 0.11.0
-  are the last versions on the registry; install 0.12.0 and later from this repo's git tag. README
-  and `docs/PolyVoice.md` updated.
+### Deprecated
+- **CocoaPods is deprecated and no longer a supported install method. Use Swift Package Manager.**
+  CocoaPods Trunk became read-only on 2 December 2026, so 0.12.0 could not be published there and
+  the registry is frozen at `PolyMessaging` 0.11.1 and `PolyVoice` 0.11.0. A `Podfile` can point at
+  this repo's version tag as a stopgap while migrating; see the README.
 
 ## [0.12.0] - 2026-12-04
 

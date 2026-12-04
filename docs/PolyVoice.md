@@ -24,11 +24,15 @@ source-only, so a chat-only target **links** only `PolyMessaging`.
 > though it never links it. With CocoaPods the dependency lives solely in
 > `PolyVoice.podspec`, so a chat-only `pod 'PolyMessaging'` install pulls nothing extra.
 
-**CocoaPods**:
+**CocoaPods (deprecated)**:
 
-CocoaPods Trunk became read-only on 2 December 2026, so `0.11.0` is the last `PolyVoice` version on
-the registry. For `0.12.0` and later, point both pods at this repo's version tag. `PolyVoice`
-depends on `PolyMessaging` at the exact same version, so list both with the same tag:
+> **CocoaPods is deprecated and no longer a supported way to install this SDK. Use Swift Package
+> Manager.** CocoaPods Trunk became read-only on 2 December 2026 and accepts no new versions, so the
+> registry is frozen at `PolyVoice` 0.11.0 and `PolyMessaging` 0.11.1.
+
+If you cannot move to Swift Package Manager yet, a `Podfile` can still point at this repo's version
+tag. This is a stopgap for migration, not a supported install path. `PolyVoice` depends on
+`PolyMessaging` at the exact same version, so list both with the same tag:
 
 ```ruby
 pod 'PolyMessaging', :git => 'https://github.com/polyai/ios-sdk.git', :tag => 'v0.12.0'

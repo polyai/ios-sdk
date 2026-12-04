@@ -84,7 +84,7 @@ Releases are cut from a version tag:
 
 1. Conventional commits land on `main`.
 2. To cut a release, bump the version in all four places — `Sources/PolyMessaging/Public/Version.swift`, `PolyMessaging.podspec`, `PolyVoice.podspec`, and a new `CHANGELOG.md` entry — in a dedicated release PR. The two podspecs are released together and always carry the same version, because `PolyVoice` depends on `PolyMessaging` at an exact version.
-3. Once the release PR is merged, tag the merge commit `vX.Y.Z` and push the tag. That is the release: SPM resolves the tag directly, and CocoaPods users install from the same tag with `:git` and `:tag`. CocoaPods Trunk became read-only on 2 December 2026, so there is no `pod trunk push`; the podspecs stay in the repo because the git-tag install reads them.
+3. Once the release PR is merged, tag the merge commit `vX.Y.Z` and push the tag. That is the release: SPM resolves the tag directly, which is the only supported install method. CocoaPods is deprecated: Trunk became read-only on 2 December 2026, so there is no `pod trunk push`. The podspecs stay in the repo only so a `Podfile` can point at the tag while users migrate.
 4. The version literal in `Version.swift` is the single source of truth — it is the User-Agent the SDK sends and the version surfaced to example apps. Both podspec versions must mirror it exactly. **Bump them only when cutting a release, never in feature PRs.**
 
 ## Verifying changes before opening a PR
