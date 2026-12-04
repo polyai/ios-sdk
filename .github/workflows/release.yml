@@ -1,0 +1,83 @@
+name: Release
+
+# Publishes both CocoaPods when a version tag is pushed. SPM resolves the tag directly.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-pods:
+    name: publish-pods
+    runs-on: macos-26
+    timeout-minutes: 60
+    # The `release` environment holds COCOAPODS_TRUNK_TOKEN and requires reviewer approval.
+    environment: release
+    env:
+      COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Check the tag matches Version.swift and both podspecs
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not vX.Y.Z"
+            exit 1
+          fi
+          swift_version=$(sed -nE 's/.*static let version = "([^"]+)".*/\1/p' Sources/PolyMessaging/Public/Version.swift)
+          messaging_version=$(sed -nE "s/.*s\.version[[:space:]]*=[[:space:]]*'([^']+)'.*/\1/p" PolyMessaging.podspec)
+          voice_version=$(sed -nE "s/.*s\.version[[:space:]]*=[[:space:]]*'([^']+)'.*/\1/p" PolyVoice.podspec)
+          for pair in "Version.swift=$swift_version" "PolyMessaging.podspec=$messaging_version" "PolyVoice.podspec=$voice_version"; do
+            if [[ "${pair#*=}" != "$version" ]]; then
+              echo "::error::${pair%%=*} is '${pair#*=}' but the tag is '$version'"
+              exit 1
+            fi
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish PolyMessaging
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if curl -fsS -o /dev/null "https://trunk.cocoapods.org/api/v1/pods/PolyMessaging/versions/$VERSION"; then
+            echo "PolyMessaging $VERSION is already on trunk, skipping."
+            exit 0
+          fi
+          pod trunk push PolyMessaging.podspec --allow-warnings
+
+      # PolyVoice depends on PolyMessaging at the exact same version, so its validation
+      # fails until that version is visible to the spec repo.
+      - name: Publish PolyVoice
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if curl -fsS -o /dev/null "https://trunk.cocoapods.org/api/v1/pods/PolyVoice/versions/$VERSION"; then
+            echo "PolyVoice $VERSION is already on trunk, skipping."
+            exit 0
+          fi
+          for attempt in 1 2 3 4 5 6; do
+            if pod trunk push PolyVoice.podspec --allow-warnings --synchronous; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed; waiting for PolyMessaging $VERSION to propagate."
+            sleep 120
+          done
+          echo "::error::PolyVoice $VERSION was not published. PolyMessaging $VERSION is live; rerun this job to retry PolyVoice only."
+          exit 1
