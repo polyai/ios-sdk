@@ -80,19 +80,13 @@ chore(release): 0.5.0
 
 ## Releases
 
-Releases are cut manually:
+Releases are cut from a version tag:
 
 1. Conventional commits land on `main`.
-2. To cut a release, bump the version in all four places — `Sources/PolyMessaging/Public/Version.swift`, `PolyMessaging.podspec`, `PolyVoice.podspec`, and a new `CHANGELOG.md` entry — then tag `vX.Y.Z`. The two podspecs are released together and always carry the same version, because `PolyVoice` depends on `PolyMessaging` at an exact version.
-3. Publish the CocoaPods, **in this order** (requires a one-time `pod trunk register`):
+2. To cut a release, bump the version in all four places — `Sources/PolyMessaging/Public/Version.swift`, `PolyMessaging.podspec`, `PolyVoice.podspec`, and a new `CHANGELOG.md` entry — in a dedicated release PR. The two podspecs are released together and always carry the same version, because `PolyVoice` depends on `PolyMessaging` at an exact version.
+3. Once the release PR is merged, tag the merge commit `vX.Y.Z` and push the tag. SPM resolves the tag directly. The `release.yml` workflow publishes the CocoaPods: it checks the tag matches `Version.swift` and both podspecs, waits for approval on the `release` environment, then pushes `PolyMessaging` followed by `PolyVoice`. If `PolyVoice` fails after `PolyMessaging` is live, rerun the job; versions already on trunk are skipped.
 
-   ```bash
-   pod trunk push PolyMessaging.podspec
-   pod trunk push PolyVoice.podspec   # depends on PolyMessaging — push only once the above is live
-   ```
-
-   The `:tag` in each podspec must match the `vX.Y.Z` tag, so push only after tagging. `PolyVoice`
-   will fail validation until the `PolyMessaging` push has propagated to the trunk index.
+   The trunk token lives in the `release` environment as `COCOAPODS_TRUNK_TOKEN` and belongs to a session registered under `messaging-pod@poly-ai.com`. Sessions expire; register a new one with `pod trunk register` and update the secret when it does.
 4. The version literal in `Version.swift` is the single source of truth — it is the User-Agent the SDK sends and the version surfaced to example apps. Both podspec versions must mirror it exactly. **Bump them only when cutting a release, never in feature PRs.**
 
 ## Verifying changes before opening a PR
