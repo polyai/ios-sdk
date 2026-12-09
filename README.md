@@ -33,7 +33,7 @@ Reference: [Configuration](#configuration) · [Error handling](#error-handling) 
 
 ## Install
 
-Add the package by its Git URL, pinned to a version. Pick **one** of the four options below.
+Add the package by its Git URL, pinned to a version. Pick **one** of the three options below.
 
 ### Option 1 — Xcode (recommended)
 
@@ -45,15 +45,7 @@ Add the package by its Git URL, pinned to a version. Pick **one** of the four op
 3. Set **Dependency Rule** → *Up to Next Minor Version* → `0.12.0` (pre-1.0, breaking changes bump the **minor**)
 4. Click **Add Package** → tick the **PolyMessaging** library for your app target → **Add Package** again.
 
-### Option 2 — [CocoaPods](https://cocoapods.org) (`Podfile`)
-
-```ruby
-pod 'PolyMessaging', '~> 0.12.0'
-```
-
-Then run `pod install` and open the generated `.xcworkspace`.
-
-### Option 3 — Swift Package Manager (`Package.swift`)
+### Option 2 — Swift Package Manager (`Package.swift`)
 
 ```swift
 dependencies: [
@@ -64,7 +56,7 @@ dependencies: [
 .product(name: "PolyMessaging", package: "ios-sdk")
 ```
 
-### Option 4 — [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`project.yml`)
+### Option 3 — [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`project.yml`)
 
 ```yaml
 packages:
@@ -80,6 +72,20 @@ targets:
 Then initialize once at app launch. The exact placement — SwiftUI's `@main` App init, or UIKit's `AppDelegate.application(_:didFinishLaunchingWithOptions:)` — is shown in full in the [Quick start](#quick-start) below.
 
 > Your app's bundle identifier is sent automatically as the `X-Host` header — it must match the host registered in Agent Studio for your connector token.
+
+### CocoaPods (deprecated)
+
+> **CocoaPods is deprecated and no longer a supported way to install this SDK. Use Swift Package
+> Manager (any option above).** CocoaPods Trunk became read-only on 2 December 2026 and accepts no
+> new versions, so the registry is frozen at `PolyMessaging` 0.11.1 and `PolyVoice` 0.11.0. Those
+> versions keep installing but receive no fixes or features.
+
+If you cannot move to Swift Package Manager yet, a `Podfile` can still point at this repo's version
+tag. This is a stopgap for migration, not a supported install path:
+
+```ruby
+pod 'PolyMessaging', :git => 'https://github.com/polyai/ios-sdk.git', :tag => 'v0.12.0'
+```
 
 ---
 
@@ -309,8 +315,8 @@ value you pass to `PolyMessaging.initialize(...)` for chat also covers every `Po
 Pass a `Configuration` explicitly — `PolyVoice.call(config:options:)` — for a call that needs a
 different connector than the one `initialize(...)` set.
 
-Add **`PolyVoice`** via SPM (`.product(name: "PolyVoice", package: "ios-sdk")`) or CocoaPods
-(`pod 'PolyVoice'`). **📖 Full guide → [`docs/PolyVoice.md`](docs/PolyVoice.md)** — credentials, the
+Add **`PolyVoice`** via SPM (`.product(name: "PolyVoice", package: "ios-sdk")`). CocoaPods is
+deprecated; see the guide. **📖 Full guide → [`docs/PolyVoice.md`](docs/PolyVoice.md)** — credentials, the
 microphone permission, accessory-aware audio routing, [CallKit](docs/PolyVoice.md#callkit)
 (system call UI via `VoiceOptions(callKit: true)`), and the architecture.
 Runnable demos: [`Examples/SwiftUI/Voice`](Examples/SwiftUI/Voice/01-Hello/) ·
