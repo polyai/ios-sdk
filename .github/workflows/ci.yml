@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   # Cancel superseded runs only for PRs; let every push to main run to completion
   # (so each merged commit is verified and reruns don't cancel each other).
